@@ -36,8 +36,17 @@ func currentUserHome() (string, error) {
 	return usr.HomeDir, nil
 }
 
-// configPaths returns configPaths, with ~/ prefix expanded.
+// configFileEnv is the environment variable holding the path of the only
+// configuration file to load, instead of the ones listed in configPaths.
+const configFileEnv = "OVH_CONFIG_FILE"
+
+// configPaths returns configPaths, with ~/ prefix expanded. If OVH_CONFIG_FILE
+// is set, it returns this file only.
 func expandConfigPaths() []interface{} {
+	if path := os.Getenv(configFileEnv); path != "" {
+		return []interface{}{path}
+	}
+
 	paths := []interface{}{}
 
 	// Will be initialized on first use
@@ -95,6 +104,9 @@ func loadINI() (*ini.File, error) {
 // - ./ovh.conf
 // - $HOME/.ovh.conf
 // - /etc/ovh.conf
+//
+// If the OVH_CONFIG_FILE environment variable is set, loadConfig will only check
+// for configuration in the file it points to.
 func (c *Client) loadConfig(endpointName string) error {
 	if strings.HasSuffix(endpointName, "/") {
 		return fmt.Errorf("endpoint name cannot have a trailing slash")

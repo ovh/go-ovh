@@ -59,6 +59,31 @@ func TestConfigFromOnlyOneFile(t *testing.T) {
 	}))
 }
 
+func TestConfigFromEnvFile(t *testing.T) {
+	setConfigPaths(t, systemConf, userPartialConf, localPartialConf)
+
+	t.Setenv("OVH_CONFIG_FILE", userConf)
+
+	client := Client{}
+	err := client.loadConfig("ovh-eu")
+	td.Require(t).CmpNoError(err)
+	td.Cmp(t, client, td.Struct(Client{
+		AppKey:      "user",
+		AppSecret:   "user",
+		ConsumerKey: "user",
+	}))
+}
+
+func TestConfigFromNonExistingEnvFile(t *testing.T) {
+	setConfigPaths(t, userConf)
+
+	t.Setenv("OVH_CONFIG_FILE", doesNotExistConf)
+
+	client := Client{}
+	err := client.loadConfig("ovh-eu")
+	td.CmpString(t, err, `missing authentication information, you need to provide one of the following: application_key/application_secret, client_id/client_secret, or access_token`)
+}
+
 func TestConfigFromNonExistingFile(t *testing.T) {
 	setConfigPaths(t, doesNotExistConf)
 
@@ -166,6 +191,10 @@ func TestConfigPaths(t *testing.T) {
 		expandConfigPaths(),
 		[]interface{}{"", "file", "file.ini", "dir/file.ini", home + "/file.ini", "~typo.ini"},
 	)
+
+	t.Setenv("OVH_CONFIG_FILE", "env.ini")
+
+	td.Cmp(t, expandConfigPaths(), []interface{}{"env.ini"})
 }
 
 func TestConfigOAuth2(t *testing.T) {
