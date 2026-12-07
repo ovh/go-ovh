@@ -108,6 +108,10 @@ Depending on the API you want to use, you may set the ``endpoint`` to:
 This lookup mechanism makes it easy to overload credentials for a specific
 project or user.
 
+To load a single configuration file from another location, set the
+``OVH_CONFIG_FILE`` environment variable to its path. The three locations
+above are then ignored.
+
 ### Access Token
 
 This authentication method is useful when short-lived credentials are necessary.
@@ -166,6 +170,10 @@ The client will successively attempt to locate this configuration file in
 
 This lookup mechanism makes it easy to overload credentials for a specific
 project or user.
+
+To load a single configuration file from another location, set the
+``OVH_CONFIG_FILE`` environment variable to its path. The three locations
+above are then ignored.
 
 #### Register your app
 
